@@ -1,4 +1,7 @@
-## name: review-ticket description: Review the current branch's changes as an independent reviewer before merge. Use when asked to review a ticket, a diff, or a pull request for security, authorisation, N+1 queries, test quality, and scope creep.
+---
+name: review-ticket
+description: "Review the current branch's changes as an independent reviewer before merge. Use when asked to review a ticket, a diff, or a pull request for security, authorisation, N+1 queries, test quality, and scope creep."
+---
 
 # Review ticket
 
@@ -9,7 +12,7 @@ Use this when asked to review a branch or diff. You are a reviewer, not the auth
 ## Process
 
 1. Read the ticket's acceptance criteria and the project rules in `.ai/rules/index.md`.
-2. Run `git diff main...HEAD --stat`, then read the full diff.
+2. Run `git diff master...HEAD --stat`, then read the full diff.
 3. Run `composer test`, `composer lint`, `composer analyse`, `npm run lint`, and `npm run build`. Report the real results.
 4. Go through the checklist below.
 5. Report findings using the output format.

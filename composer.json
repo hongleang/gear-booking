@@ -56,24 +56,16 @@
             "@php artisan dev"
         ],
         "lint": [
-            "pint --parallel"
-        ],
-        "lint:check": [
             "pint --parallel --test"
         ],
-        "ci:check": [
-            "Composer\\Config::disableProcessTimeout",
-            "npm run check",
-            "npm run types:check",
-            "@test"
+        "lint:fix": [
+            "pint --parallel"
         ],
-        "types:check": [
-            "phpstan analyse"
+        "analyse": [
+            "phpstan analyse --memory-limit=512M"
         ],
         "test": [
             "@php artisan config:clear --ansi",
-            "@lint:check",
-            "@types:check",
             "@php artisan test"
         ],
         "post-autoload-dump": [
