@@ -1,25 +1,38 @@
 <script setup lang="ts">
-import { Form, Head, usePage } from '@inertiajs/vue3';
-import { logout } from '@/routes';
-import type { Auth } from '@/types/auth';
+import { Head, setLayoutProps, usePage } from '@inertiajs/vue3';
+import { computed } from 'vue';
+import PageHeader from '@/components/PageHeader.vue';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle
+} from '@/components/ui/card';
 
 defineOptions({ name: 'DashboardPage' });
 
-const page = usePage<{ auth: Auth }>();
+setLayoutProps({ breadcrumbs: [{ title: 'Dashboard' }] });
+
+const page = usePage();
+
+const firstName = computed(() => page.props.auth.user?.first_name ?? '');
 </script>
 
 <template>
   <Head title="Dashboard" />
-  <main class="mx-auto max-w-3xl p-6">
-    <h1 class="mb-2 text-2xl font-semibold">Dashboard</h1>
-    <p class="mb-4 text-gray-600">
-      Signed in as {{ page.props.auth.user?.first_name }}
-      {{ page.props.auth.user?.last_name }}.
-    </p>
-    <Form v-bind="logout.form()">
-      <button type="submit" class="rounded bg-gray-900 px-3 py-2 text-white">
-        Log out
-      </button>
-    </Form>
-  </main>
+  <PageHeader title="Dashboard" :description="`Welcome back, ${firstName}.`" />
+  <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    <Card>
+      <CardHeader>
+        <CardTitle>Getting started</CardTitle>
+        <CardDescription>
+          Your gear booking workspace is ready. More modules will appear here.
+        </CardDescription>
+      </CardHeader>
+      <CardContent class="text-muted-foreground text-sm">
+        Use the sidebar to navigate between sections.
+      </CardContent>
+    </Card>
+  </div>
 </template>
