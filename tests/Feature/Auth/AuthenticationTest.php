@@ -12,14 +12,14 @@ class AuthenticationTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_login_screen_can_be_rendered(): void
+    public function testLoginScreenCanBeRendered(): void
     {
         $this->get(route('login'))
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page->component('auth/Login'));
     }
 
-    public function test_users_can_authenticate_with_valid_credentials(): void
+    public function testUsersCanAuthenticateWithValidCredentials(): void
     {
         $user = User::factory()->create();
 
@@ -32,7 +32,7 @@ class AuthenticationTest extends TestCase
         $response->assertRedirect(route('dashboard', absolute: false));
     }
 
-    public function test_users_cannot_authenticate_with_invalid_password(): void
+    public function testUsersCannotAuthenticateWithInvalidPassword(): void
     {
         $user = User::factory()->create();
 
@@ -44,13 +44,13 @@ class AuthenticationTest extends TestCase
         $this->assertGuest();
     }
 
-    public function test_login_requires_email_and_password(): void
+    public function testLoginRequiresEmailAndPassword(): void
     {
         $this->post(route('login'), [])
             ->assertSessionHasErrors(['email', 'password']);
     }
 
-    public function test_login_is_rate_limited_after_too_many_failed_attempts(): void
+    public function testLoginIsRateLimitedAfterTooManyFailedAttempts(): void
     {
         $user = User::factory()->create();
 
@@ -71,14 +71,14 @@ class AuthenticationTest extends TestCase
         RateLimiter::clear(strtolower($user->email).'|127.0.0.1');
     }
 
-    public function test_authenticated_users_are_redirected_away_from_login(): void
+    public function testAuthenticatedUsersAreRedirectedAwayFromLogin(): void
     {
         $this->actingAs(User::factory()->create())
             ->get(route('login'))
             ->assertRedirect();
     }
 
-    public function test_users_can_logout(): void
+    public function testUsersCanLogout(): void
     {
         $this->actingAs(User::factory()->create())
             ->post(route('logout'))
@@ -87,17 +87,17 @@ class AuthenticationTest extends TestCase
         $this->assertGuest();
     }
 
-    public function test_guests_cannot_logout(): void
+    public function testGuestsCannotLogout(): void
     {
         $this->post(route('logout'))->assertRedirect(route('login'));
     }
 
-    public function test_guests_are_redirected_from_dashboard(): void
+    public function testGuestsAreRedirectedFromDashboard(): void
     {
         $this->get(route('dashboard'))->assertRedirect(route('login'));
     }
 
-    public function test_verified_users_can_view_dashboard_without_leaking_hidden_fields(): void
+    public function testVerifiedUsersCanViewDashboardWithoutLeakingHiddenFields(): void
     {
         $user = User::factory()->create();
 
@@ -112,7 +112,7 @@ class AuthenticationTest extends TestCase
                 ->missing('auth.user.mobile_phone'));
     }
 
-    public function test_unverified_users_are_redirected_from_dashboard_to_verification_notice(): void
+    public function testUnverifiedUsersAreRedirectedFromDashboardToVerificationNotice(): void
     {
         $this->actingAs(User::factory()->unverified()->create())
             ->get(route('dashboard'))

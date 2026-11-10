@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
-import { LayoutDashboard, PackageOpen } from '@lucide/vue';
+import { LayoutDashboard, PackageOpen, Settings, Users } from '@lucide/vue';
 import {
   Sidebar,
   SidebarContent,
@@ -12,6 +12,8 @@ import {
   SidebarRail,
   useSidebar
 } from '@/components/ui/sidebar';
+import { index as usersIndex } from '@/actions/App/Http/Controllers/UserController';
+import { edit as profileEdit } from '@/actions/App/Http/Controllers/ProfileController';
 import { dashboard } from '@/routes';
 import type { NavItem } from '@/types';
 
@@ -20,7 +22,9 @@ defineOptions({ name: 'AppSidebar' });
 const { state } = useSidebar();
 
 const mainNavItems: NavItem[] = [
-  { title: 'Dashboard', href: dashboard(), icon: LayoutDashboard }
+  { title: 'Dashboard', href: dashboard(), icon: LayoutDashboard },
+  { title: 'Users', href: usersIndex(), icon: Users },
+  { title: 'Settings', href: profileEdit(), icon: Settings }
 ];
 </script>
 

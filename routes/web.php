@@ -1,7 +1,10 @@
 <?php
 
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\StyleguideController;
+use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/dashboard')->name('home');
@@ -13,5 +16,14 @@ Route::get('dashboard', DashboardController::class)
 Route::get('styleguide', StyleguideController::class)
     ->middleware(['auth', 'verified'])
     ->name('styleguide');
+
+Route::middleware(['auth', 'verified'])->group(function (): void {
+    Route::resource('users', UserController::class);
+
+    Route::get('settings/profile', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::patch('settings/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::put('settings/password', [ProfileController::class, 'updatePassword'])->name('profile.password.update');
+    Route::get('settings/preferences', SettingsController::class)->name('settings.preferences');
+});
 
 require __DIR__.'/auth.php';

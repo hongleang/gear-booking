@@ -1,4 +1,5 @@
-import { createInertiaApp } from '@inertiajs/vue3';
+import { createInertiaApp, router } from '@inertiajs/vue3';
+import { toast } from 'vue-sonner';
 import AppLayout from '@/layouts/AppLayout.vue';
 import AuthLayout from '@/layouts/AuthLayout.vue';
 
@@ -19,4 +20,8 @@ void createInertiaApp({
   progress: {
     color: '#4B5563'
   }
+});
+
+router.on('networkError', () => {
+  toast.error('Network error. Check your connection and try again.');
 });

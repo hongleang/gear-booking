@@ -13,12 +13,12 @@ class PasswordResetTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_forgot_password_screen_can_be_rendered(): void
+    public function testForgotPasswordScreenCanBeRendered(): void
     {
         $this->get(route('password.request'))->assertOk();
     }
 
-    public function test_reset_link_can_be_requested(): void
+    public function testResetLinkCanBeRequested(): void
     {
         Notification::fake();
         $user = User::factory()->create();
@@ -29,13 +29,13 @@ class PasswordResetTest extends TestCase
         Notification::assertSentTo($user, ResetPassword::class);
     }
 
-    public function test_reset_link_request_requires_a_valid_email(): void
+    public function testResetLinkRequestRequiresAValidEmail(): void
     {
         $this->post(route('password.email'), ['email' => 'not-an-email'])
             ->assertSessionHasErrors('email');
     }
 
-    public function test_reset_link_is_not_sent_to_unknown_email(): void
+    public function testResetLinkIsNotSentToUnknownEmail(): void
     {
         Notification::fake();
 
@@ -45,7 +45,7 @@ class PasswordResetTest extends TestCase
         Notification::assertNothingSent();
     }
 
-    public function test_reset_password_screen_can_be_rendered(): void
+    public function testResetPasswordScreenCanBeRendered(): void
     {
         Notification::fake();
         $user = User::factory()->create();
@@ -59,7 +59,7 @@ class PasswordResetTest extends TestCase
         });
     }
 
-    public function test_password_can_be_reset_with_valid_token(): void
+    public function testPasswordCanBeResetWithValidToken(): void
     {
         Notification::fake();
         $user = User::factory()->create();
@@ -82,7 +82,7 @@ class PasswordResetTest extends TestCase
         });
     }
 
-    public function test_password_cannot_be_reset_with_invalid_token(): void
+    public function testPasswordCannotBeResetWithInvalidToken(): void
     {
         $user = User::factory()->create();
 
@@ -96,7 +96,7 @@ class PasswordResetTest extends TestCase
         $this->assertFalse(Hash::check('new-password-123', $user->fresh()->password));
     }
 
-    public function test_password_reset_requires_confirmation(): void
+    public function testPasswordResetRequiresConfirmation(): void
     {
         $user = User::factory()->create();
 

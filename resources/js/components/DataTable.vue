@@ -1,7 +1,6 @@
 <script setup lang="ts" generic="T">
-import { ArrowDown, ArrowUp, ArrowUpDown } from '@lucide/vue';
+import { ArrowDown, ArrowUp, ArrowUpDown, Loader2 } from '@lucide/vue';
 import { Button } from '@/components/ui/button';
-import { Skeleton } from '@/components/ui/skeleton';
 import {
   Table,
   TableBody,
@@ -21,10 +20,9 @@ const props = withDefaults(
     rowKey: (row: T) => string | number;
     loading?: boolean;
     sort?: DataTableSort | null;
-    skeletonRows?: number;
     caption?: string;
   }>(),
-  { loading: false, sort: null, skeletonRows: 5, caption: '' }
+  { loading: false, sort: null, caption: '' }
 );
 
 const emit = defineEmits<{
@@ -52,7 +50,7 @@ function ariaSort(
 </script>
 
 <template>
-  <div class="bg-card rounded-lg border">
+  <div class="bg-card relative rounded-lg border" :aria-busy="loading">
     <Table>
       <caption v-if="caption" class="sr-only">
         {{
@@ -91,14 +89,7 @@ function ariaSort(
         </TableRow>
       </TableHeader>
       <TableBody>
-        <template v-if="loading">
-          <TableRow v-for="n in skeletonRows" :key="`skeleton-${n}`">
-            <TableCell v-for="column in columns" :key="column.key">
-              <Skeleton class="h-4 w-full max-w-40" />
-            </TableCell>
-          </TableRow>
-        </template>
-        <TableRow v-else-if="rows.length === 0">
+        <TableRow v-if="rows.length === 0">
           <TableCell
             :colspan="columns.length"
             class="text-muted-foreground h-24 text-center"
@@ -119,5 +110,13 @@ function ariaSort(
         </template>
       </TableBody>
     </Table>
+    <div
+      v-if="loading"
+      role="status"
+      class="bg-background/60 absolute inset-0 flex items-center justify-center rounded-lg"
+    >
+      <Loader2 class="text-primary size-6 animate-spin" aria-hidden="true" />
+      <span class="sr-only">Loading</span>
+    </div>
   </div>
 </template>

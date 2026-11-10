@@ -8,8 +8,13 @@ import {
   CardTitle
 } from '@/components/ui/card';
 import { Toaster } from '@/components/ui/sonner';
+import { useAppearance } from '@/composables/useAppearance';
+import { useFlashToast } from '@/composables/useFlashToast';
 
 defineOptions({ name: 'AuthLayout' });
+
+useAppearance();
+useFlashToast();
 
 withDefaults(
   defineProps<{
@@ -41,6 +46,6 @@ withDefaults(
         <slot />
       </CardContent>
     </Card>
-    <Toaster />
+    <Toaster position="bottom-right" rich-colors expand :visible-toasts="4" />
   </div>
 </template>

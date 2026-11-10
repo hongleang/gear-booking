@@ -17,9 +17,14 @@ import {
   SidebarTrigger
 } from '@/components/ui/sidebar';
 import { Toaster } from '@/components/ui/sonner';
+import { useAppearance } from '@/composables/useAppearance';
+import { useFlashToast } from '@/composables/useFlashToast';
 import type { BreadcrumbItem as BreadcrumbItemType } from '@/types';
 
 defineOptions({ name: 'AppLayout' });
+
+useAppearance();
+useFlashToast();
 
 withDefaults(
   defineProps<{
@@ -61,6 +66,6 @@ withDefaults(
         <slot />
       </main>
     </SidebarInset>
-    <Toaster />
+    <Toaster position="bottom-right" rich-colors expand :visible-toasts="4" />
   </SidebarProvider>
 </template>

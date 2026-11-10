@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Link, usePage } from '@inertiajs/vue3';
-import { ChevronsUpDown, LogOut } from '@lucide/vue';
+import { ChevronsUpDown, LogOut, Settings } from '@lucide/vue';
 import { computed } from 'vue';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import {
@@ -11,6 +11,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu';
+import { edit as profileEdit } from '@/actions/App/Http/Controllers/ProfileController';
 import { logout } from '@/routes';
 
 defineOptions({ name: 'UserMenu' });
@@ -50,6 +51,12 @@ const initials = computed(() =>
         </span>
       </DropdownMenuLabel>
       <DropdownMenuSeparator />
+      <DropdownMenuItem as-child>
+        <Link :href="profileEdit()" class="w-full cursor-pointer">
+          <Settings class="size-4" aria-hidden="true" />
+          Settings
+        </Link>
+      </DropdownMenuItem>
       <DropdownMenuItem as-child>
         <Link :href="logout()" as="button" class="w-full cursor-pointer">
           <LogOut class="size-4" aria-hidden="true" />

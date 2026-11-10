@@ -312,7 +312,7 @@ const destructiveOpen = ref(false);
     <CardHeader>
       <CardTitle>DataTable</CardTitle>
       <CardDescription
-        >Sortable data, loading and empty states.</CardDescription
+        >Sortable data, loader overlay and empty states.</CardDescription
       >
     </CardHeader>
     <CardContent class="flex flex-col gap-6">
@@ -331,10 +331,14 @@ const destructiveOpen = ref(false);
       <DataTable
         caption="Loading"
         :columns="columns"
-        :rows="[]"
+        :rows="sortedRows"
         :row-key="rowKey"
         loading
-      />
+      >
+        <template #cell="{ row, column }">
+          {{ cellValue(row, column) }}
+        </template>
+      </DataTable>
       <DataTable
         caption="Empty"
         :columns="columns"

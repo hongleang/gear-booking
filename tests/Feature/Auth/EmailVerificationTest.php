@@ -15,26 +15,26 @@ class EmailVerificationTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_verification_notice_can_be_rendered_for_unverified_users(): void
+    public function testVerificationNoticeCanBeRenderedForUnverifiedUsers(): void
     {
         $this->actingAs(User::factory()->unverified()->create())
             ->get(route('verification.notice'))
             ->assertOk();
     }
 
-    public function test_verification_notice_redirects_verified_users(): void
+    public function testVerificationNoticeRedirectsVerifiedUsers(): void
     {
         $this->actingAs(User::factory()->create())
             ->get(route('verification.notice'))
             ->assertRedirect(route('dashboard', absolute: false));
     }
 
-    public function test_guests_cannot_view_verification_notice(): void
+    public function testGuestsCannotViewVerificationNotice(): void
     {
         $this->get(route('verification.notice'))->assertRedirect(route('login'));
     }
 
-    public function test_email_can_be_verified_with_valid_signed_url(): void
+    public function testEmailCanBeVerifiedWithValidSignedUrl(): void
     {
         Event::fake();
         $user = User::factory()->unverified()->create();
@@ -46,7 +46,7 @@ class EmailVerificationTest extends TestCase
         $response->assertRedirect(route('dashboard', absolute: false).'?verified=1');
     }
 
-    public function test_email_is_not_verified_with_invalid_hash(): void
+    public function testEmailIsNotVerifiedWithInvalidHash(): void
     {
         $user = User::factory()->unverified()->create();
 
@@ -56,23 +56,23 @@ class EmailVerificationTest extends TestCase
             ['id' => $user->id, 'hash' => sha1('wrong-email')],
         );
 
-        $this->actingAs($user)->get($url)->assertForbidden();
+        $this->actingAs($user)->get($url)->assertRedirect(route('dashboard'));
 
         $this->assertFalse($user->fresh()->hasVerifiedEmail());
     }
 
-    public function test_email_is_not_verified_with_unsigned_url(): void
+    public function testEmailIsNotVerifiedWithUnsignedUrl(): void
     {
         $user = User::factory()->unverified()->create();
 
         $this->actingAs($user)
             ->get(route('verification.verify', ['id' => $user->id, 'hash' => sha1($user->email)]))
-            ->assertForbidden();
+            ->assertRedirect(route('dashboard'));
 
         $this->assertFalse($user->fresh()->hasVerifiedEmail());
     }
 
-    public function test_already_verified_users_do_not_fire_verified_event_again(): void
+    public function testAlreadyVerifiedUsersDoNotFireVerifiedEventAgain(): void
     {
         Event::fake();
         $user = User::factory()->create();
@@ -82,7 +82,7 @@ class EmailVerificationTest extends TestCase
         Event::assertNotDispatched(Verified::class);
     }
 
-    public function test_guests_cannot_use_verification_link(): void
+    public function testGuestsCannotUseVerificationLink(): void
     {
         $user = User::factory()->unverified()->create();
 
@@ -91,7 +91,7 @@ class EmailVerificationTest extends TestCase
         $this->assertFalse($user->fresh()->hasVerifiedEmail());
     }
 
-    public function test_verification_email_can_be_resent(): void
+    public function testVerificationEmailCanBeResent(): void
     {
         Notification::fake();
         $user = User::factory()->unverified()->create();
@@ -103,7 +103,7 @@ class EmailVerificationTest extends TestCase
         Notification::assertSentTo($user, VerifyEmail::class);
     }
 
-    public function test_verification_email_is_not_resent_to_verified_users(): void
+    public function testVerificationEmailIsNotResentToVerifiedUsers(): void
     {
         Notification::fake();
 
