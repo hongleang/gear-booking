@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\EquipmentController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\StyleguideController;
@@ -19,6 +20,9 @@ Route::get('styleguide', StyleguideController::class)
 
 Route::middleware(['auth', 'verified'])->group(function (): void {
     Route::resource('users', UserController::class);
+
+    Route::resource('equipment', EquipmentController::class)->except(['show', 'destroy']);
+    Route::patch('equipment/{equipment}/retire', [EquipmentController::class, 'retire'])->name('equipment.retire');
 
     Route::get('settings/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('settings/profile', [ProfileController::class, 'update'])->name('profile.update');
