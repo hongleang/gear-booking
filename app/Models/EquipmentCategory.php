@@ -1,0 +1,27 @@
+<?php
+
+namespace App\Models;
+
+use Database\Factories\EquipmentCategoryFactory;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+class EquipmentCategory extends Model
+{
+    /** @use HasFactory<EquipmentCategoryFactory> */
+    use HasFactory;
+
+    /**
+     * @var list<string>
+     */
+    protected $fillable = ['name'];
+
+    /**
+     * @return HasMany<Equipment, $this>
+     */
+    public function equipment(): HasMany
+    {
+        return $this->hasMany(Equipment::class);
+    }
+}

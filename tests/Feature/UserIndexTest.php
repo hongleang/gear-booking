@@ -146,15 +146,26 @@ class UserIndexTest extends TestCase
         $actingUser = User::factory()->create();
 
         User::factory()->count(2)->create();
-        DB::enableQueryLog();
-        $this->actingAs($actingUser)->get(route('users.index'))->assertOk();
-        $smallCount = count(DB::getQueryLog());
+        $smallCount = $this->countIndexQueries($actingUser);
 
         User::factory()->count(8)->create();
-        DB::flushQueryLog();
-        $this->actingAs($actingUser)->get(route('users.index'))->assertOk();
-        $largeCount = count(DB::getQueryLog());
+        $largeCount = $this->countIndexQueries($actingUser);
 
         $this->assertSame($smallCount, $largeCount);
+    }
+
+    /**
+     * Creating users flushes the permission cache, so warm it first to count only
+     * the queries that depend on the number of rows.
+     */
+    private function countIndexQueries(User $actingUser): int
+    {
+        $this->actingAs($actingUser)->get(route('users.index'))->assertOk();
+
+        DB::flushQueryLog();
+        DB::enableQueryLog();
+        $this->actingAs($actingUser)->get(route('users.index'))->assertOk();
+
+        return count(DB::getQueryLog());
     }
 }
