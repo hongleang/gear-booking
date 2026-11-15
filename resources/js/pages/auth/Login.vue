@@ -50,7 +50,6 @@ console.log(defaultLogin.value);
         :model-value="defaultLogin.email"
         required
         autofocus
-        autocomplete="username"
         :aria-describedby="describedBy"
         :aria-invalid="invalid"
       />
@@ -66,7 +65,6 @@ console.log(defaultLogin.value);
         type="password"
         :model-value="defaultLogin.password"
         required
-        autocomplete="current-password"
         :aria-describedby="describedBy"
         :aria-invalid="invalid"
       />
