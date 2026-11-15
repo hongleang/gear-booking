@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\BookingController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\EquipmentController;
 use App\Http\Controllers\ProfileController;
@@ -23,6 +24,10 @@ Route::middleware(['auth', 'verified'])->group(function (): void {
 
     Route::resource('equipment', EquipmentController::class)->except(['show', 'destroy']);
     Route::patch('equipment/{equipment}/retire', [EquipmentController::class, 'retire'])->name('equipment.retire');
+
+    Route::post('bookings', [BookingController::class, 'store'])->name('bookings.store');
+    Route::put('bookings/{booking}', [BookingController::class, 'update'])->name('bookings.update');
+    Route::patch('bookings/{booking}/status', [BookingController::class, 'updateStatus'])->name('bookings.status.update');
 
     Route::get('settings/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('settings/profile', [ProfileController::class, 'update'])->name('profile.update');
