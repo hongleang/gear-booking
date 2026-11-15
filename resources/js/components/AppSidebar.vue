@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
 import {
+  CalendarCheck,
   Camera,
   LayoutDashboard,
   PackageOpen,
@@ -18,6 +19,7 @@ import {
   SidebarRail,
   useSidebar
 } from '@/components/ui/sidebar';
+import { index as bookingsIndex } from '@/actions/App/Http/Controllers/BookingController';
 import { index as equipmentIndex } from '@/actions/App/Http/Controllers/EquipmentController';
 import { index as usersIndex } from '@/actions/App/Http/Controllers/UserController';
 import { edit as profileEdit } from '@/actions/App/Http/Controllers/ProfileController';
@@ -30,6 +32,7 @@ const { state } = useSidebar();
 
 const mainNavItems: NavItem[] = [
   { title: 'Dashboard', href: dashboard(), icon: LayoutDashboard },
+  { title: 'Bookings', href: bookingsIndex(), icon: CalendarCheck },
   { title: 'Equipment', href: equipmentIndex(), icon: Camera },
   { title: 'Users', href: usersIndex(), icon: Users },
   { title: 'Settings', href: profileEdit(), icon: Settings }

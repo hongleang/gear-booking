@@ -47,14 +47,14 @@ class BookingControllerTest extends TestCase
     {
         $equipment = Equipment::factory()->available()->create(['daily_rate_cents' => 4500]);
 
-        $this->actingAs(User::factory()->staff()->create())
-            ->from(route('dashboard'))
-            ->post(route('bookings.store'), $this->payload(['equipment_ids' => [$equipment->id]]))
-            ->assertRedirect(route('dashboard'))
-            ->assertSessionHasNoErrors()
-            ->assertSessionHas('success');
+        $response = $this->actingAs(User::factory()->staff()->create())
+            ->post(route('bookings.store'), $this->payload(['equipment_ids' => [$equipment->id]]));
 
         $booking = Booking::sole();
+
+        $response->assertRedirect(route('bookings.show', $booking))
+            ->assertSessionHasNoErrors()
+            ->assertSessionHas('success');
 
         $this->assertSame(BookingStatus::Pending, $booking->status);
         $this->assertSame(4500, $booking->items()->sole()->daily_rate_cents);

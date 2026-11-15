@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\BookingController;
+use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\EquipmentController;
 use App\Http\Controllers\ProfileController;
@@ -25,6 +26,13 @@ Route::middleware(['auth', 'verified'])->group(function (): void {
     Route::resource('equipment', EquipmentController::class)->except(['show', 'destroy']);
     Route::patch('equipment/{equipment}/retire', [EquipmentController::class, 'retire'])->name('equipment.retire');
 
+    Route::get('customers/search', [CustomerController::class, 'search'])->name('customers.search');
+
+    Route::get('bookings', [BookingController::class, 'index'])->name('bookings.index');
+    Route::get('bookings/create', [BookingController::class, 'create'])->name('bookings.create');
+    Route::get('bookings/available-equipment', [BookingController::class, 'availableEquipment'])->name('bookings.available-equipment');
+    Route::get('bookings/calendar', [BookingController::class, 'calendar'])->name('bookings.calendar');
+    Route::get('bookings/{booking}', [BookingController::class, 'show'])->name('bookings.show');
     Route::post('bookings', [BookingController::class, 'store'])->name('bookings.store');
     Route::put('bookings/{booking}', [BookingController::class, 'update'])->name('bookings.update');
     Route::patch('bookings/{booking}/status', [BookingController::class, 'updateStatus'])->name('bookings.status.update');
