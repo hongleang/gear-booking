@@ -7,6 +7,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { request } from '@/routes/password';
+import {computed} from "vue";
 
 defineOptions({ name: 'LoginPage' });
 
@@ -18,6 +19,14 @@ setLayoutProps({
   title: 'Log in',
   description: 'Enter your email and password to continue.'
 });
+
+const defaultLogin = computed(() => ({
+    email: import.meta.env.VITE_LOGIN_EMAIL ?? '',
+    password: import.meta.env.VITE_LOGIN_PASSWORD ?? '',
+}));
+
+console.log(defaultLogin.value);
+
 </script>
 
 <template>
@@ -38,6 +47,7 @@ setLayoutProps({
         :id="id"
         name="email"
         type="email"
+        :model-value="defaultLogin.email"
         required
         autofocus
         autocomplete="username"
@@ -54,6 +64,7 @@ setLayoutProps({
         :id="id"
         name="password"
         type="password"
+        :model-value="defaultLogin.password"
         required
         autocomplete="current-password"
         :aria-describedby="describedBy"
