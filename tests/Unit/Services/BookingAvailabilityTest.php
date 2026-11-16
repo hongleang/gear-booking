@@ -102,8 +102,8 @@ class BookingAvailabilityTest extends TestCase
         return [
             'pending' => [BookingStatus::Pending],
             'confirmed' => [BookingStatus::Confirmed],
-            'active' => [BookingStatus::Active],
-            'completed' => [BookingStatus::Completed],
+            'checked out' => [BookingStatus::CheckedOut],
+            'returned' => [BookingStatus::Returned],
         ];
     }
 

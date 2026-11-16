@@ -3,12 +3,16 @@
 namespace App\Http\Controllers;
 
 use App\Actions\ChangeBookingStatus;
+use App\Actions\CheckOutBooking;
 use App\Actions\CreateBooking;
+use App\Actions\ReturnBooking;
 use App\Actions\UpdateBooking;
 use App\Data\BookingIndexFilters;
 use App\Enums\BookingStatus;
 use App\Enums\EquipmentStatus;
 use App\Http\Requests\AvailableEquipmentRequest;
+use App\Http\Requests\CheckOutBookingRequest;
+use App\Http\Requests\ReturnBookingRequest;
 use App\Http\Requests\StoreBookingRequest;
 use App\Http\Requests\UpdateBookingRequest;
 use App\Http\Requests\UpdateBookingStatusRequest;
@@ -17,6 +21,7 @@ use App\Http\Resources\EquipmentCalendarResource;
 use App\Http\Resources\EquipmentResource;
 use App\Models\Booking;
 use App\Models\Equipment;
+use App\Models\User;
 use App\Services\BookingAvailability;
 use App\Services\BookingStatusTransitions;
 use Carbon\CarbonImmutable;
@@ -124,17 +129,34 @@ class BookingController extends Controller
         ]);
     }
 
-    public function show(Booking $booking, BookingStatusTransitions $transitions): Response
+    public function show(Request $request, Booking $booking, BookingStatusTransitions $transitions): Response
     {
         Gate::authorize('view', $booking);
 
-        $booking->load(['customer', 'items.equipment']);
+        $booking->load([
+            'customer',
+            'items.equipment',
+            'items.inspections.photos',
+            'items.inspections.performer',
+        ]);
+
+        $user = $request->user();
 
         return Inertia::render('bookings/Show', [
             'booking' => new BookingResource($booking),
             'allowedTransitions' => Gate::allows('changeStatus', $booking)
-                ? array_map(fn (BookingStatus $status): string => $status->value, $transitions->allowedFrom($booking->status))
+                ? array_map(fn (BookingStatus $status): string => $status->value, $transitions->manualFrom($booking->status))
                 : [],
+            'can' => [
+                'checkOut' => $booking->status === BookingStatus::Confirmed
+                    && ! CarbonImmutable::today()->lt($booking->start_date)
+                    && ($user?->can('checkOut', $booking) ?? false),
+                'return' => $booking->status === BookingStatus::CheckedOut
+                    && ($user?->can('return', $booking) ?? false),
+            ],
+            'checkOutOpensOn' => $booking->status === BookingStatus::Confirmed && CarbonImmutable::today()->lt($booking->start_date)
+                ? $booking->start_date->toDateString()
+                : null,
         ]);
     }
 
@@ -171,5 +193,24 @@ class BookingController extends Controller
         $changeBookingStatus->handle($booking, $request->status());
 
         return back()->with('success', 'Booking status updated.');
+    }
+
+    public function checkOut(CheckOutBookingRequest $request, Booking $booking, CheckOutBooking $checkOutBooking): RedirectResponse
+    {
+        $user = $request->user();
+
+        $checkOutBooking->handle($booking, $user, $request->inspections());
+
+        return to_route('bookings.show', $booking)->with('success', 'Booking checked out.');
+    }
+
+    public function return(ReturnBookingRequest $request, Booking $booking, ReturnBooking $returnBooking): RedirectResponse
+    {
+        /** @var User $user */
+        $user = $request->user();
+
+        $returnBooking->handle($booking, $user, $request->inspections());
+
+        return to_route('bookings.show', $booking)->with('success', 'Booking returned.');
     }
 }

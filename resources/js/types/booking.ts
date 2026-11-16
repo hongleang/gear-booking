@@ -1,5 +1,5 @@
 export type BookingStatus =
-  'pending' | 'confirmed' | 'active' | 'completed' | 'cancelled';
+  'pending' | 'confirmed' | 'checked_out' | 'returned' | 'cancelled';
 
 export interface CustomerOption {
   id: number;
@@ -8,10 +8,36 @@ export interface CustomerOption {
   phone: string | null;
 }
 
+export type InspectionType = 'checkout' | 'return';
+
+export type InspectionCondition = 'good' | 'minor_damage' | 'major_damage';
+
+export interface InspectionRecord {
+  id: number;
+  type: InspectionType;
+  condition: InspectionCondition;
+  notes: string | null;
+  performed_at: string;
+  performer?: {
+    id: number;
+    first_name: string;
+    last_name: string;
+  };
+  photos?: { id: number; url: string }[];
+}
+
+export interface InspectionFormRow {
+  booking_item_id: number;
+  condition: InspectionCondition;
+  notes: string;
+  photos: File[];
+}
+
 export interface BookingItemRecord {
   id: number;
   equipment_id: number;
   daily_rate_cents: number;
+  inspections?: InspectionRecord[];
   equipment?: {
     id: number;
     name: string;
@@ -27,6 +53,8 @@ export interface BookingRecord {
   days: number;
   deposit_cents: number;
   notes: string | null;
+  checked_out_at: string | null;
+  returned_at: string | null;
   customer?: CustomerOption;
   item_count?: number;
   total_cents?: number;

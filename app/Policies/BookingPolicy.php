@@ -39,6 +39,16 @@ class BookingPolicy
         return $this->isStaffOrOwner($user) && ! $this->transitions->isFinal($booking->status);
     }
 
+    public function checkOut(User $user, Booking $booking): bool
+    {
+        return $this->isStaffOrOwner($user);
+    }
+
+    public function return(User $user, Booking $booking): bool
+    {
+        return $this->isStaffOrOwner($user);
+    }
+
     private function isStaffOrOwner(User $user): bool
     {
         return $user->hasVerifiedEmail()

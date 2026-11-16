@@ -41,7 +41,7 @@ class BookingCalendarTest extends TestCase
         $equipment = Equipment::factory()->available()->create(['name' => 'Alpha Camera']);
         $inWindow = $this->book($equipment, today()->addDays(2)->toDateString(), today()->addDays(4)->toDateString());
         $this->book($equipment, today()->addDays(6)->toDateString(), today()->addDays(7)->toDateString(), BookingStatus::Cancelled);
-        $this->book($equipment, today()->subDays(10)->toDateString(), today()->subDays(5)->toDateString(), BookingStatus::Completed);
+        $this->book($equipment, today()->subDays(10)->toDateString(), today()->subDays(5)->toDateString(), BookingStatus::Returned);
         $this->book($equipment, today()->addDays(40)->toDateString(), today()->addDays(41)->toDateString());
 
         $this->actingAs(User::factory()->create())

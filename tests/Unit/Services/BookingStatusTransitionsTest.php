@@ -17,9 +17,9 @@ class BookingStatusTransitionsTest extends TestCase
         return [
             'pending to confirmed' => [BookingStatus::Pending, BookingStatus::Confirmed],
             'pending to cancelled' => [BookingStatus::Pending, BookingStatus::Cancelled],
-            'confirmed to active' => [BookingStatus::Confirmed, BookingStatus::Active],
+            'confirmed to checked out' => [BookingStatus::Confirmed, BookingStatus::CheckedOut],
             'confirmed to cancelled' => [BookingStatus::Confirmed, BookingStatus::Cancelled],
-            'active to completed' => [BookingStatus::Active, BookingStatus::Completed],
+            'checked out to returned' => [BookingStatus::CheckedOut, BookingStatus::Returned],
         ];
     }
 
@@ -35,13 +35,13 @@ class BookingStatusTransitionsTest extends TestCase
     public static function rejectedTransitions(): array
     {
         return [
-            'cancel an active booking' => [BookingStatus::Active, BookingStatus::Cancelled],
-            'cancel a completed booking' => [BookingStatus::Completed, BookingStatus::Cancelled],
-            'skip from pending to active' => [BookingStatus::Pending, BookingStatus::Active],
-            'skip from pending to completed' => [BookingStatus::Pending, BookingStatus::Completed],
+            'cancel a checked-out booking' => [BookingStatus::CheckedOut, BookingStatus::Cancelled],
+            'cancel a returned booking' => [BookingStatus::Returned, BookingStatus::Cancelled],
+            'skip from pending to checked out' => [BookingStatus::Pending, BookingStatus::CheckedOut],
+            'skip from pending to returned' => [BookingStatus::Pending, BookingStatus::Returned],
             'go backwards from confirmed to pending' => [BookingStatus::Confirmed, BookingStatus::Pending],
-            'go backwards from active to confirmed' => [BookingStatus::Active, BookingStatus::Confirmed],
-            'reopen a completed booking' => [BookingStatus::Completed, BookingStatus::Active],
+            'go backwards from checked out to confirmed' => [BookingStatus::CheckedOut, BookingStatus::Confirmed],
+            'reopen a returned booking' => [BookingStatus::Returned, BookingStatus::CheckedOut],
             'reopen a cancelled booking' => [BookingStatus::Cancelled, BookingStatus::Pending],
             'stay in the same status' => [BookingStatus::Confirmed, BookingStatus::Confirmed],
         ];
@@ -57,10 +57,30 @@ class BookingStatusTransitionsTest extends TestCase
     {
         $transitions = new BookingStatusTransitions;
 
-        $this->assertTrue($transitions->isFinal(BookingStatus::Completed));
+        $this->assertTrue($transitions->isFinal(BookingStatus::Returned));
         $this->assertTrue($transitions->isFinal(BookingStatus::Cancelled));
         $this->assertFalse($transitions->isFinal(BookingStatus::Pending));
         $this->assertFalse($transitions->isFinal(BookingStatus::Confirmed));
-        $this->assertFalse($transitions->isFinal(BookingStatus::Active));
+        $this->assertFalse($transitions->isFinal(BookingStatus::CheckedOut));
+    }
+
+    public function testCheckingOutAndReturningRequireInspections(): void
+    {
+        $transitions = new BookingStatusTransitions;
+
+        $this->assertTrue($transitions->requiresInspection(BookingStatus::CheckedOut));
+        $this->assertTrue($transitions->requiresInspection(BookingStatus::Returned));
+        $this->assertFalse($transitions->requiresInspection(BookingStatus::Confirmed));
+        $this->assertFalse($transitions->requiresInspection(BookingStatus::Cancelled));
+    }
+
+    public function testManualTransitionsLeaveOutMovesThatNeedInspections(): void
+    {
+        $transitions = new BookingStatusTransitions;
+
+        $this->assertSame([BookingStatus::Confirmed, BookingStatus::Cancelled], $transitions->manualFrom(BookingStatus::Pending));
+        $this->assertSame([BookingStatus::Cancelled], $transitions->manualFrom(BookingStatus::Confirmed));
+        $this->assertSame([], $transitions->manualFrom(BookingStatus::CheckedOut));
+        $this->assertSame([], $transitions->manualFrom(BookingStatus::Returned));
     }
 }

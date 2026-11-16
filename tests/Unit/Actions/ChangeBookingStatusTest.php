@@ -24,7 +24,7 @@ class ChangeBookingStatusTest extends TestCase
 
     public function testItRejectsADisallowedTransitionAndLeavesTheStatusUnchanged(): void
     {
-        $booking = Booking::factory()->status(BookingStatus::Active)->create();
+        $booking = Booking::factory()->status(BookingStatus::CheckedOut)->create();
 
         try {
             app(ChangeBookingStatus::class)->handle($booking, BookingStatus::Cancelled);
@@ -33,6 +33,20 @@ class ChangeBookingStatusTest extends TestCase
             $this->assertArrayHasKey('status', $exception->errors());
         }
 
-        $this->assertSame(BookingStatus::Active, $booking->fresh()->status);
+        $this->assertSame(BookingStatus::CheckedOut, $booking->fresh()->status);
+    }
+
+    public function testItRefusesMovesThatNeedInspections(): void
+    {
+        $booking = Booking::factory()->status(BookingStatus::Confirmed)->create();
+
+        try {
+            app(ChangeBookingStatus::class)->handle($booking, BookingStatus::CheckedOut);
+            $this->fail('Expected a validation exception.');
+        } catch (ValidationException $exception) {
+            $this->assertStringContainsString('check out', $exception->errors()['status'][0]);
+        }
+
+        $this->assertSame(BookingStatus::Confirmed, $booking->fresh()->status);
     }
 }

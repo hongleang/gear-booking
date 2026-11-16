@@ -1,14 +1,18 @@
 <script setup lang="ts">
 import { Head, router, setLayoutProps } from '@inertiajs/vue3';
-import { AlertCircle } from '@lucide/vue';
+import { AlertCircle, PackageCheck, PackageOpen } from '@lucide/vue';
 import { computed, ref } from 'vue';
 import {
+  checkOut,
   index,
+  returnMethod,
   updateStatus
 } from '@/actions/App/Http/Controllers/BookingController';
 import BookingStatusBadge from '@/components/BookingStatusBadge.vue';
 import ConfirmDialog from '@/components/ConfirmDialog.vue';
+import InspectionForm from '@/components/InspectionForm.vue';
 import PageHeader from '@/components/PageHeader.vue';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import {
@@ -19,15 +23,30 @@ import {
   TableHeader,
   TableRow
 } from '@/components/ui/table';
-import { bookingTransitionLabels, formatDate } from '@/lib/bookings';
+import {
+  bookingTransitionLabels,
+  formatDate,
+  formatDateTime,
+  inspectionConditionLabels
+} from '@/lib/bookings';
 import { formatCents } from '@/lib/money';
-import type { BookingRecord, BookingStatus, ResourceItem } from '@/types';
+import type {
+  BookingItemRecord,
+  BookingRecord,
+  BookingStatus,
+  InspectionCondition,
+  InspectionRecord,
+  InspectionType,
+  ResourceItem
+} from '@/types';
 
 defineOptions({ name: 'BookingsShowPage' });
 
 const props = defineProps<{
   booking: ResourceItem<BookingRecord>;
   allowedTransitions: BookingStatus[];
+  can: { checkOut: boolean; return: boolean };
+  checkOutOpensOn: string | null;
 }>();
 
 const booking = computed(() => props.booking.data);
@@ -45,6 +64,28 @@ const forwardTransitions = computed(() =>
 );
 const canCancel = computed(() =>
   props.allowedTransitions.includes('cancelled')
+);
+
+const inspecting = ref<InspectionType | null>(null);
+
+const conditionVariants: Record<
+  InspectionCondition,
+  'default' | 'secondary' | 'destructive'
+> = {
+  good: 'secondary',
+  minor_damage: 'default',
+  major_damage: 'destructive'
+};
+
+function inspectionFor(
+  item: BookingItemRecord,
+  type: InspectionType
+): InspectionRecord | undefined {
+  return item.inspections?.find((inspection) => inspection.type === type);
+}
+
+const hasInspections = computed(() =>
+  (booking.value.items ?? []).some((item) => item.inspections?.length)
 );
 
 const pendingStatus = ref<BookingStatus | null>(null);
@@ -94,6 +135,20 @@ function moveTo(status: BookingStatus): void {
           {{ bookingTransitionLabels[status] }}
         </Button>
         <Button
+          v-if="can.checkOut && inspecting === null"
+          @click="inspecting = 'checkout'"
+        >
+          <PackageOpen aria-hidden="true" />
+          Check out
+        </Button>
+        <Button
+          v-if="can.return && inspecting === null"
+          @click="inspecting = 'return'"
+        >
+          <PackageCheck aria-hidden="true" />
+          Return
+        </Button>
+        <Button
           v-if="canCancel"
           variant="outline"
           :disabled="pendingStatus !== null"
@@ -113,6 +168,41 @@ function moveTo(status: BookingStatus): void {
     <AlertCircle class="size-4 shrink-0" aria-hidden="true" />
     {{ statusError }}
   </div>
+
+  <p
+    v-if="checkOutOpensOn"
+    class="text-muted-foreground rounded-lg border border-dashed p-3 text-sm"
+  >
+    Check-out opens on {{ formatDate(checkOutOpensOn) }}, the booking's start
+    date.
+  </p>
+
+  <Card v-if="inspecting">
+    <CardHeader>
+      <CardTitle>{{
+        inspecting === 'checkout' ? 'Check out' : 'Return'
+      }}</CardTitle>
+    </CardHeader>
+    <CardContent>
+      <InspectionForm
+        :items="booking.items ?? []"
+        :submit-url="
+          inspecting === 'checkout'
+            ? checkOut(booking.id).url
+            : returnMethod(booking.id).url
+        "
+        :submit-label="
+          inspecting === 'checkout' ? 'Confirm check-out' : 'Confirm return'
+        "
+        :intro="
+          inspecting === 'checkout'
+            ? 'Record the condition of every item as it leaves, with at least one photo each.'
+            : 'Record the condition of every item as it comes back, with at least one photo each.'
+        "
+        @cancel="inspecting = null"
+      />
+    </CardContent>
+  </Card>
 
   <div class="grid gap-6 lg:grid-cols-[1fr_20rem]">
     <Card>
@@ -178,6 +268,18 @@ function moveTo(status: BookingStatus): void {
               {{ formatDate(booking.end_date) }}
             </dd>
           </div>
+          <div v-if="booking.checked_out_at" class="flex justify-between">
+            <dt class="text-muted-foreground">Checked out</dt>
+            <dd class="text-right">
+              {{ formatDateTime(booking.checked_out_at) }}
+            </dd>
+          </div>
+          <div v-if="booking.returned_at" class="flex justify-between">
+            <dt class="text-muted-foreground">Returned</dt>
+            <dd class="text-right">
+              {{ formatDateTime(booking.returned_at) }}
+            </dd>
+          </div>
           <div class="flex justify-between">
             <dt class="text-muted-foreground">Days</dt>
             <dd class="tabular-nums">{{ booking.days }}</dd>
@@ -194,6 +296,83 @@ function moveTo(status: BookingStatus): void {
       </CardContent>
     </Card>
   </div>
+
+  <Card v-if="hasInspections">
+    <CardHeader>
+      <CardTitle>Inspections</CardTitle>
+    </CardHeader>
+    <CardContent class="flex flex-col gap-4">
+      <section
+        v-for="item in booking.items"
+        :key="item.id"
+        class="flex flex-col gap-3 rounded-lg border p-4"
+        :aria-label="`Inspections for ${item.equipment?.name ?? 'item'}`"
+      >
+        <h3 class="text-sm font-medium">
+          {{ item.equipment?.name }}
+          <span class="text-muted-foreground font-mono text-xs">{{
+            item.equipment?.serial_number
+          }}</span>
+        </h3>
+        <div class="grid gap-4 sm:grid-cols-2">
+          <div
+            v-for="type in ['checkout', 'return'] as const"
+            :key="type"
+            class="flex flex-col gap-2 text-sm"
+          >
+            <span class="text-muted-foreground text-xs uppercase">{{
+              type === 'checkout' ? 'Check-out' : 'Return'
+            }}</span>
+            <template v-if="inspectionFor(item, type)">
+              <div class="flex flex-wrap items-center gap-2">
+                <Badge
+                  :variant="
+                    conditionVariants[inspectionFor(item, type)!.condition]
+                  "
+                >
+                  {{
+                    inspectionConditionLabels[
+                      inspectionFor(item, type)!.condition
+                    ]
+                  }}
+                </Badge>
+                <span class="text-muted-foreground text-xs">
+                  {{ inspectionFor(item, type)!.performer?.first_name }}
+                  {{ inspectionFor(item, type)!.performer?.last_name }} ·
+                  {{ formatDateTime(inspectionFor(item, type)!.performed_at) }}
+                </span>
+              </div>
+              <p v-if="inspectionFor(item, type)!.notes">
+                {{ inspectionFor(item, type)!.notes }}
+              </p>
+              <ul class="flex flex-wrap gap-2" aria-label="Photos">
+                <li
+                  v-for="(photo, photoIndex) in inspectionFor(item, type)!
+                    .photos"
+                  :key="photo.id"
+                >
+                  <a
+                    :href="photo.url"
+                    target="_blank"
+                    rel="noopener"
+                    class="focus-visible:ring-ring block rounded-md focus-visible:ring-2 focus-visible:outline-none"
+                  >
+                    <img
+                      :src="photo.url"
+                      :alt="`${type === 'checkout' ? 'Check-out' : 'Return'} photo ${photoIndex + 1} of ${item.equipment?.name ?? 'item'}`"
+                      loading="lazy"
+                      class="size-16 rounded-md border object-cover"
+                    />
+                  </a>
+                </li>
+              </ul>
+            </template>
+            <p v-else class="text-muted-foreground">Not recorded.</p>
+          </div>
+        </div>
+      </section>
+    </CardContent>
+  </Card>
 
   <ConfirmDialog
     v-model:open="confirmCancelOpen"

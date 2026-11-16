@@ -18,7 +18,7 @@ class Booking extends Model
     /**
      * @var list<string>
      */
-    protected $fillable = ['customer_id', 'status', 'start_date', 'end_date', 'deposit_cents', 'notes'];
+    protected $fillable = ['customer_id', 'status', 'start_date', 'end_date', 'deposit_cents', 'notes', 'checked_out_at', 'returned_at'];
 
     /**
      * @var array<string, string>
@@ -28,6 +28,8 @@ class Booking extends Model
         'start_date' => 'date',
         'end_date' => 'date',
         'deposit_cents' => 'integer',
+        'checked_out_at' => 'datetime',
+        'returned_at' => 'datetime',
     ];
 
     /**

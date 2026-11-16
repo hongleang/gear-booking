@@ -109,9 +109,9 @@ class DatabaseSeeder extends Seeder
         $booked = [];
 
         $plan = [
-            ['past', BookingStatus::Completed, 10],
+            ['past', BookingStatus::Returned, 10],
             ['past', BookingStatus::Cancelled, 2],
-            ['current', BookingStatus::Active, 6],
+            ['current', BookingStatus::CheckedOut, 6],
             ['future', BookingStatus::Confirmed, 8],
             ['future', BookingStatus::Pending, 5],
             ['future', BookingStatus::Cancelled, 1],

@@ -6,8 +6,8 @@ enum BookingStatus: string
 {
     case Pending = 'pending';
     case Confirmed = 'confirmed';
-    case Active = 'active';
-    case Completed = 'completed';
+    case CheckedOut = 'checked_out';
+    case Returned = 'returned';
     case Cancelled = 'cancelled';
 
     /**

@@ -1,10 +1,10 @@
-import type { BookingStatus } from '@/types';
+import type { BookingStatus, InspectionCondition } from '@/types';
 
 export const bookingStatusLabels: Record<BookingStatus, string> = {
   pending: 'Pending',
   confirmed: 'Confirmed',
-  active: 'Active',
-  completed: 'Completed',
+  checked_out: 'Checked out',
+  returned: 'Returned',
   cancelled: 'Cancelled'
 };
 
@@ -14,8 +14,8 @@ export const bookingStatusLabels: Record<BookingStatus, string> = {
 export const bookingTransitionLabels: Record<BookingStatus, string> = {
   pending: 'Mark pending',
   confirmed: 'Confirm',
-  active: 'Start hire',
-  completed: 'Complete',
+  checked_out: 'Check out',
+  returned: 'Return',
   cancelled: 'Cancel booking'
 };
 
@@ -51,4 +51,20 @@ export function formatDate(date: string): string {
     year: 'numeric',
     timeZone: 'UTC'
   }).format(new Date(toUtcDay(date)));
+}
+
+export const inspectionConditionLabels: Record<InspectionCondition, string> = {
+  good: 'Good',
+  minor_damage: 'Minor damage',
+  major_damage: 'Major damage'
+};
+
+/**
+ * Format an ISO timestamp for display, for example "15 Nov 2026, 2:30 pm".
+ */
+export function formatDateTime(timestamp: string): string {
+  return new Intl.DateTimeFormat('en-AU', {
+    dateStyle: 'medium',
+    timeStyle: 'short'
+  }).format(new Date(timestamp));
 }

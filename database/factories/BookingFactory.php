@@ -46,7 +46,7 @@ class BookingFactory extends Factory
             $end = CarbonImmutable::today()->subDays(fake()->numberBetween(2, 90));
 
             return [
-                'status' => BookingStatus::Completed,
+                'status' => BookingStatus::Returned,
                 'start_date' => $end->subDays(fake()->numberBetween(0, 6)),
                 'end_date' => $end,
             ];
@@ -62,7 +62,7 @@ class BookingFactory extends Factory
             $today = CarbonImmutable::today();
 
             return [
-                'status' => BookingStatus::Active,
+                'status' => BookingStatus::CheckedOut,
                 'start_date' => $today->subDays(fake()->numberBetween(0, 3)),
                 'end_date' => $today->addDays(fake()->numberBetween(0, 4)),
             ];

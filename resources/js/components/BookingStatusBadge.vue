@@ -15,8 +15,8 @@ const variants: Record<
 > = {
   pending: 'outline',
   confirmed: 'secondary',
-  active: 'default',
-  completed: 'outline',
+  checked_out: 'default',
+  returned: 'outline',
   cancelled: 'destructive'
 };
 </script>

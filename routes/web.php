@@ -4,6 +4,7 @@ use App\Http\Controllers\BookingController;
 use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\EquipmentController;
+use App\Http\Controllers\InspectionPhotoController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\StyleguideController;
@@ -36,6 +37,12 @@ Route::middleware(['auth', 'verified'])->group(function (): void {
     Route::post('bookings', [BookingController::class, 'store'])->name('bookings.store');
     Route::put('bookings/{booking}', [BookingController::class, 'update'])->name('bookings.update');
     Route::patch('bookings/{booking}/status', [BookingController::class, 'updateStatus'])->name('bookings.status.update');
+    Route::post('bookings/{booking}/check-out', [BookingController::class, 'checkOut'])->name('bookings.check-out');
+    Route::post('bookings/{booking}/return', [BookingController::class, 'return'])->name('bookings.return');
+
+    Route::get('inspection-photos/{photo}', [InspectionPhotoController::class, 'show'])
+        ->middleware('signed')
+        ->name('inspection-photos.show');
 
     Route::get('settings/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('settings/profile', [ProfileController::class, 'update'])->name('profile.update');

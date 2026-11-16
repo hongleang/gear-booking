@@ -25,6 +25,7 @@ class BookingItemResource extends JsonResource
                 'name' => $this->equipment->name,
                 'serial_number' => $this->equipment->serial_number,
             ]),
+            'inspections' => InspectionResource::collection($this->whenLoaded('inspections')),
         ];
     }
 }

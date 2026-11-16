@@ -223,13 +223,13 @@ class BookingControllerTest extends TestCase
 
     public function testActiveBookingsCannotBeCancelled(): void
     {
-        $booking = Booking::factory()->status(BookingStatus::Active)->create();
+        $booking = Booking::factory()->status(BookingStatus::CheckedOut)->create();
 
         $this->actingAs(User::factory()->create())
             ->patch(route('bookings.status.update', $booking), ['status' => BookingStatus::Cancelled->value])
             ->assertSessionHasErrors('status');
 
-        $this->assertSame(BookingStatus::Active, $booking->fresh()->status);
+        $this->assertSame(BookingStatus::CheckedOut, $booking->fresh()->status);
     }
 
     public function testStatusMustBeAKnownValue(): void
@@ -243,14 +243,14 @@ class BookingControllerTest extends TestCase
 
     public function testFinalBookingsCannotChangeStatus(): void
     {
-        $booking = Booking::factory()->status(BookingStatus::Completed)->create();
+        $booking = Booking::factory()->status(BookingStatus::Returned)->create();
 
         $this->actingAs(User::factory()->owner()->create())
-            ->patch(route('bookings.status.update', $booking), ['status' => BookingStatus::Active->value])
+            ->patch(route('bookings.status.update', $booking), ['status' => BookingStatus::CheckedOut->value])
             ->assertRedirect(route('dashboard'))
             ->assertSessionHas('error', self::FORBIDDEN);
 
-        $this->assertSame(BookingStatus::Completed, $booking->fresh()->status);
+        $this->assertSame(BookingStatus::Returned, $booking->fresh()->status);
     }
 
     public function testGuestsCannotChangeStatus(): void

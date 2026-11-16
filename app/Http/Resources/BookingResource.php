@@ -27,6 +27,8 @@ class BookingResource extends JsonResource
             'days' => $pricing->days($this->start_date, $this->end_date),
             'deposit_cents' => $this->deposit_cents,
             'notes' => $this->notes,
+            'checked_out_at' => $this->checked_out_at?->toIso8601String(),
+            'returned_at' => $this->returned_at?->toIso8601String(),
             'customer' => new CustomerResource($this->whenLoaded('customer')),
             'item_count' => $this->whenLoaded('items', fn (): int => $this->items->count()),
             'total_cents' => $this->whenLoaded('items', fn (): int => $pricing->totalCents($this->resource)),
